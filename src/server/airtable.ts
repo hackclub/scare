@@ -32,7 +32,6 @@ const F = {
   birthday: "fldlM9M9Xr6sHZGVW", // Birthday
   estimatedHours: "fldaGtaDwRovTlSWD", // Estimated Hours Spent
   overrideHours: "fld647hJLNbOrRdQv", // Optional - Override Hours Spent
-  overrideJustification: "fldmopdX3c5BmEMz5", // Optional - Override Hours Spent Justification
   hackatimeId: "fldV1Zlps7yM5idq2", // Justification - Submitter Hackatime ID
   hackatimeProjects: "fldaRPvTChHhR6MhS", // Justification - Hackatime Project Name(s) + Date Range(s)
   additionalJustification: "fldpDfgEAo5eWW5ZA", // Justification - Additional Justification
@@ -178,28 +177,22 @@ export async function syncShip(gameId: string, origin: string, status: Status = 
     const review = game.reviewDetail as ReviewDetail | null;
     const j = review?.justification ?? {};
 
-    // The reviewer's approval note feeds the Unified Justification. That formula uses only the
-    // override justification when hours were overridden, so the note goes there too in that case.
     const reviewerNote =
       game.reviewStatus === "APPROVED" && game.reviewNote
         ? `Reviewed in ${review ? "Ari" : "Scare"} by ${review?.reviewer ?? game.reviewedBy ?? "an admin"}: ${game.reviewNote}`
         : null;
-    const additional = joined(j.additional_justification, reviewerNote);
     // Ari's approved hours win over the participant's figure when they differ.
     const approved = game.reviewStatus === "APPROVED" ? game.reviewHours : null;
     const override = approved != null && approved !== estimated ? approved : edited ? claimed : null;
-    // The Unified Justification formula reads only this field once hours are overridden, so it
-    // carries the reasoning and everything else the reviewer wrote.
-    const overrideJustification =
-      override == null
-        ? null
-        : joined(
-            edited ? `The participant changed their hours in Scare from Hackatime's ${tracked ?? 0}h to ${claimed}h.` : null,
-            approved != null && approved !== estimated ? `Ari's reviewer approved ${approved}h.` : null,
-            j.hours_reasoning,
-            j.deflation_reason,
-            additional,
-          );
+    // Never write "Override Hours Spent Justification": a human sets it by hand, and it replaces the
+    // whole Unified Justification. Scare's hours reasoning goes in Additional Justification instead.
+    const additional = joined(
+      edited ? `The participant changed their hours in Scare from Hackatime's ${tracked ?? 0}h to ${claimed}h.` : null,
+      approved != null && approved !== estimated ? `Ari's reviewer approved ${approved}h.` : null,
+      j.hours_reasoning,
+      j.additional_justification,
+      reviewerNote,
+    );
 
     const fields: Record<string, unknown> = {
       [F.codeUrl]: game.sourceUrl,
@@ -217,7 +210,6 @@ export async function syncShip(gameId: string, origin: string, status: Status = 
           : null),
       [F.estimatedHours]: estimated,
       [F.overrideHours]: override,
-      [F.overrideJustification]: overrideJustification,
       [F.additionalJustification]: additional,
       [F.technicalFeatures]: j.technical_features ?? null,
       [F.deflation]: j.deflation_reason ?? null,
