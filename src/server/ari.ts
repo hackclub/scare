@@ -1,6 +1,6 @@
 import "server-only";
 
-import { Ari, AriApiError, AriInputError, type AriWebhookEvent } from "@hackclub/ari";
+import { Ari, AriApiError, AriInputError, type AriReview, type AriWebhookEvent } from "@hackclub/ari";
 
 import { env } from "~/env";
 import { Prisma } from "../../generated/prisma";
@@ -35,6 +35,19 @@ const describeError = (e: unknown) =>
       : e instanceof Error
         ? e.message
         : "Couldn't reach Ari.";
+
+/** The audit note on a game's latest Ari review. Reviews saved before Scare kept it only have it in Ari. */
+export async function ariAuditNote(gameId: string): Promise<string | null> {
+  if (!client) return null;
+  // shortcut: the SDK's status() drops the review, so read Ari's raw status response.
+  const res = await fetch(
+    `https://webhooks.ari.hackclub.com/api/ingest/${encodeURIComponent(env.ARI_PROGRAM_ID!)}/status?external_id=${encodeURIComponent(gameId)}`,
+    { headers: { Accept: "application/json", Authorization: `Bearer ${env.ARI_SIGNING_SECRET}` } },
+  );
+  if (!res.ok) throw new Error(`Ari ${res.status} reading the review's audit note.`);
+  const body = (await res.json()) as { review?: { audit_note?: string } };
+  return body.review?.audit_note?.trim() ? body.review.audit_note.trim() : null;
+}
 
 /** Send a shipped game to Ari. Never throws: failures are stored on the game for the admin card. */
 export async function submitToAri(gameId: string, origin: string, updateMessage = "Shipped again after changes.") {
@@ -139,14 +152,16 @@ const ARI_ACTOR = { userId: "ari", identity: "ari" };
 const approvedHours = (review: { approved_hours?: number; approved_minutes?: number }) =>
   Math.max(0, Math.round((review.approved_hours ?? (review.approved_minutes ?? 0) / 60) * 100) / 100);
 
-const detailOf = (
-  decision: ReviewDetail["decision"],
-  review: { note_to_maker: string; reviewer: { email: string } | null; justification?: ReviewDetail["justification"] },
-): ReviewDetail => ({
+const detailOf = (decision: ReviewDetail["decision"], review: AriReview): ReviewDetail => ({
   decision,
   reviewer: review.reviewer?.email ?? null,
   note: review.note_to_maker,
   justification: review.justification ?? {},
+  // The reviewer's own justification notes: Ari sends them apart from the justification block.
+  auditNote: review.audit_note?.trim() ? review.audit_note.trim() : null,
+  notes: (review.fields ?? [])
+    .filter((f) => f.type === "text" && typeof f.value === "string" && f.value.trim())
+    .map((f) => ({ label: f.label, value: (f.value as string).trim() })),
 });
 
 /**

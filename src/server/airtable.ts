@@ -3,6 +3,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { env } from "~/env";
+import { ariAuditNote } from "~/server/ari";
 import { db } from "~/server/db";
 import { getIdentity } from "~/server/hackclub";
 
@@ -136,6 +137,10 @@ export interface ReviewDetail {
     hours_reasoning?: string;
     additional_justification?: string;
   };
+  /** Ari's audit note: the reviewer's justification, never shown to the maker. Older reviews lack it. */
+  auditNote?: string | null;
+  /** Text answers from the program's own review fields in Ari. */
+  notes?: { label: string; value: string }[];
 }
 const joined = (...parts: (string | null | undefined)[]) => parts.filter((p) => p?.trim()).join("\n\n") || null;
 
@@ -176,6 +181,8 @@ export async function syncShip(gameId: string, origin: string, status: Status = 
     const estimated = edited ? claimed : tracked;
     const review = game.reviewDetail as ReviewDetail | null;
     const j = review?.justification ?? {};
+    // Older reviews were saved without the audit note; read it from Ari so a resync keeps it.
+    const auditNote = review ? (review.auditNote !== undefined ? review.auditNote : await ariAuditNote(game.id)) : null;
 
     const reviewerNote =
       game.reviewStatus === "APPROVED" && game.reviewNote
@@ -191,6 +198,8 @@ export async function syncShip(gameId: string, origin: string, status: Status = 
       approved != null && approved !== estimated ? `Ari's reviewer approved ${approved}h.` : null,
       j.hours_reasoning,
       j.additional_justification,
+      auditNote ? `Reviewer's justification: ${auditNote}` : null,
+      ...(review?.notes ?? []).map((n) => `${n.label}: ${n.value}`),
       reviewerNote,
     );
 
