@@ -7,7 +7,7 @@ import { ArrowRight, ArrowUpRight } from "~/app/_components/icons";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 import { getPlatformUser } from "~/server/user";
-import { PUMPKINS_PER_HOUR } from "~/lib/program";
+import { PUMPKINS_PER_HOUR, WRAPPED, WRAPPED_MESSAGE } from "~/lib/program";
 import { HACKCLUB_AUTH } from "~/server/hackclub";
 import { PageHead } from "./_components/page-head";
 import { verificationLabel } from "./_components/verification";
@@ -43,6 +43,13 @@ export default async function PlatformHome() {
           cta: "Verify at auth.hackclub.com",
           external: true,
         }
+      : WRAPPED
+        ? {
+            title: "Scare has wrapped",
+            body: `${WRAPPED_MESSAGE} Submissions and resubmissions are closed, but the shop is still open.`,
+            href: "/platform/shop",
+            cta: "Go to the shop",
+          }
       : games.length === 0
         ? {
             title: "Register your first game",

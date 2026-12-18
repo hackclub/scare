@@ -121,8 +121,14 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     ),
   },
   {
-    q: "When does it end?",
-    a: <>{DEADLINE_LABEL}. We extended it past Halloween. The countdown up top is real.</>,
+    q: "Is it still running?",
+    a: (
+      <>
+        No. Scare wrapped on {DEADLINE_LABEL}, and submissions and resubmissions
+        are closed. Ships already in review still get reviewed, and the shop
+        stays open for your Pumpkins.
+      </>
+    ),
   },
   {
     q: "What's Hack Club? What's a YSWS?",
@@ -184,6 +190,10 @@ export default async function Home({
               Make a <Glitch>Horror</Glitch> game. Get free video games, candy,
               hardware, and more!
             </p>
+            <p className="notice" role="status">
+              Scare has officially wrapped. Submissions and resubmissions are
+              closed. Thank you to everyone who made something scary!
+            </p>
 
             {signin === "unavailable" && (
               <p className="notice" role="status">
@@ -202,7 +212,7 @@ export default async function Home({
 
             <dl className="hero-facts">
               <div className="hero-fact-ends">
-                <dt>Ends</dt>
+                <dt>Ended</dt>
                 <dd>{DEADLINE_LABEL}</dd>
                 <Countdown variant="mini" />
               </div>
@@ -389,7 +399,7 @@ export default async function Home({
           <GlyphText
             as="h2"
             id="close-title"
-            text="SCARE ENDS IN..."
+            text="SCARE HAS WRAPPED"
             bold
             shadow
             scale={2}
@@ -399,7 +409,8 @@ export default async function Home({
           />
           <Countdown variant="glyph" />
           <p className="close-lead">
-            Scare ends on November 3... all games must be in by then!
+            Scare officially wrapped on {DEADLINE_LABEL}. Thanks for every game
+            you made. Your Pumpkins still spend in the shop.
           </p>
           {cta}
         </section>

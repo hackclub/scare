@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Ascii } from "~/app/_components/ascii";
 import { ArrowRight, ArrowUpRight, Plus } from "~/app/_components/icons";
 import { safeHref } from "~/lib/safe-url";
-import { pumpkinsForSeconds } from "~/lib/program";
+import { WRAPPED, WRAPPED_MESSAGE, pumpkinsForSeconds } from "~/lib/program";
 import { formatDuration, toHours } from "~/lib/time";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { type Draft } from "./ideas";
@@ -35,12 +35,12 @@ export function GameBoard({
   draft?: Draft | null;
 }) {
   const [games] = api.game.mine.useSuspenseQuery();
-  const [adding, setAdding] = useState(startAdding || games.length === 0);
+  const [adding, setAdding] = useState(!WRAPPED && (startAdding || games.length === 0));
   const shipped = games.filter((g) => g.status === "SHIPPED").length;
   const board = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (!draft) return;
+    if (!draft || WRAPPED) return;
     setAdding(true);
     requestAnimationFrame(() => {
       board.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -55,7 +55,7 @@ export function GameBoard({
           {games.length} {games.length === 1 ? "game" : "games"}
           <span className="board-sub">{shipped} shipped</span>
         </h2>
-        {!adding && (
+        {!adding && !WRAPPED && (
           <button
             type="button"
             className="btn btn-ghost"
@@ -66,6 +66,12 @@ export function GameBoard({
           </button>
         )}
       </div>
+
+      {WRAPPED && (
+        <p className="notice" role="status">
+          {WRAPPED_MESSAGE} Submissions and resubmissions are closed.
+        </p>
+      )}
 
       {adding && (
         <NewGame
@@ -95,7 +101,11 @@ function Empty({ quiet = false }: { quiet?: boolean }) {
   return (
     <div className={`empty ${quiet ? "empty-quiet" : ""}`}>
       <Ascii name="tomb" className="empty-art" />
-      <p>You don&rsquo;t have any projects yet... make one- it doesn&rsquo;t matter how rough it is!</p>
+      <p>
+        {WRAPPED
+          ? "No games here, and Scare has wrapped. See you at the next one!"
+          : "You don’t have any projects yet... make one- it doesn’t matter how rough it is!"}
+      </p>
     </div>
   );
 }
@@ -437,13 +447,15 @@ function GameRow({ game }: { game: Game }) {
             </form>
           ) : (
             <>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setShipping(true)}
-              >
-                <span>Mark as shipped</span>
-              </button>
+              {!WRAPPED && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setShipping(true)}
+                >
+                  <span>Mark as shipped</span>
+                </button>
+              )}
               {!editingTime && (
                 <button
                   type="button"

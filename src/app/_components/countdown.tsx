@@ -74,7 +74,7 @@ export function Countdown({
     return (
       <span className="countdown-mini" aria-hidden="true" suppressHydrationWarning>
         {left?.done
-          ? "Out"
+          ? "Wrapped"
           : left
             ? `${left.d}d ${pad(left.h)}:${pad(left.m)}:${pad(left.s)}`
             : "--d --:--:--"}
@@ -86,10 +86,10 @@ export function Countdown({
   if (variant === "readout") {
     return (
       <>
-        <span className="pf-readout-label">Lights out</span>
+        <span className="pf-readout-label">{left?.done ? "Scare" : "Lights out"}</span>
         <span className="pf-readout-value" suppressHydrationWarning>
           {left?.done
-            ? "Now"
+            ? "Wrapped"
             : left
               ? `${left.d}d ${pad(left.h)}h ${pad(left.m)}m ${pad(left.s)}s`
               : "--d --h --m --s"}
@@ -102,7 +102,7 @@ export function Countdown({
     return (
       <p className="countdown-panel">
         {left?.done ? (
-          "Lights out"
+          "Wrapped"
         ) : (
           <>
             <span className="tabular">{left ? left.d : "--"}</span>d{" "}
@@ -118,7 +118,7 @@ export function Countdown({
   return (
     <span className="countdown-inline">
       {left?.done ? (
-        "Lights out"
+        "Scare has wrapped"
       ) : (
         <>
           <span className="countdown-label">Lights out in </span>

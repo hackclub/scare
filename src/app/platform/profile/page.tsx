@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { PageLoading } from "~/app/_components/page-loading";
 import { ArrowUpRight } from "~/app/_components/icons";
 import { SignInButton, SignOutButton } from "~/app/_components/auth-buttons";
+import { WRAPPED } from "~/lib/program";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 import {
@@ -217,9 +218,11 @@ async function ProfileBody() {
             <div className="pf-next-body pf-session">
               <p className="pf-next-text">Signed in with Hack Club.</p>
               <div className="pf-session-actions">
-                <Link href="/welcome" className="btn btn-ghost">
-                  Onboarding
-                </Link>
+                {!WRAPPED && (
+                  <Link href="/welcome" className="btn btn-ghost">
+                    Onboarding
+                  </Link>
+                )}
                 <SignOutButton variant="ghost" />
               </div>
             </div>

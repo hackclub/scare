@@ -4,6 +4,7 @@ import { type Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { SilenceAmbience } from "~/app/_components/silence-ambience";
+import { WRAPPED } from "~/lib/program";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 import { hackatimeConfigured } from "~/server/hackatime";
@@ -30,6 +31,7 @@ export default async function Welcome({
 }) {
   const session = await auth();
   if (!session) redirect("/login?callbackUrl=/welcome");
+  if (WRAPPED) redirect("/platform");
   const { hackatime } = await searchParams;
 
   const [user, link, firstGame] = await Promise.all([

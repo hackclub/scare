@@ -8,6 +8,10 @@ export const DEADLINE = new Date("2026-11-04T05:00:00Z");
 
 export const DEADLINE_LABEL = "November 3, 2026";
 
+/** Scare is over: no new games, no ships, no resubmissions. The shop stays open. */
+export const WRAPPED = true;
+export const WRAPPED_MESSAGE = "Scare has officially wrapped. Thanks for every game you made!";
+
 export const LINKS = {
   hackClub: "https://hackclub.com",
   slack: "https://hackclub.com/slack",

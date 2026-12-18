@@ -4,6 +4,7 @@ import "~/styles/admin.css";
 import { type Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { WRAPPED } from "~/lib/program";
 
 import { SignOutButton } from "~/app/_components/auth-buttons";
 import { Countdown } from "~/app/_components/countdown";
@@ -34,7 +35,8 @@ export default async function PlatformLayout({ children }: { children: React.Rea
   ]);
 
   // First visit: the Keeper wants a word before the platform opens.
-  if (user && !user.onboardedAt) redirect("/welcome");
+  // Onboarding makes you register a game, which is closed once Scare has wrapped.
+  if (user && !user.onboardedAt && !WRAPPED) redirect("/welcome");
 
   return (
     <TRPCReactProvider>

@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { z } from "zod";
 
 import { Prisma, type PrismaClient } from "../../../../generated/prisma";
+import { WRAPPED, WRAPPED_MESSAGE } from "~/lib/program";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import { toTRPC } from "~/server/api/routers/hackatime";
 import { syncShip } from "~/server/airtable";
@@ -128,6 +129,7 @@ export const gameRouter = createTRPCRouter({
   create: protectedProcedure
     .input(gameInput)
     .mutation(async ({ ctx, input }) => {
+      if (WRAPPED) throw new TRPCError({ code: "FORBIDDEN", message: WRAPPED_MESSAGE });
       const { hackatimeProject, claimedHours, ...rest } = input;
       if ((await ctx.db.game.count({ where: { userId: ctx.session.user.id } })) >= MAX_GAMES)
         throw new TRPCError({ code: "FORBIDDEN", message: "That's the most games one account can hold." });
@@ -168,6 +170,8 @@ export const gameRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      // Covers resubmissions too: a sent-back game is brewing again and ships through here.
+      if (WRAPPED) throw new TRPCError({ code: "FORBIDDEN", message: WRAPPED_MESSAGE });
       const game = await ownBrewingGame(ctx.db, ctx.session.user.id, input.id);
       const shot = await ctx.db.screenshot.findUnique({ where: { gameId: game.id }, select: { id: true } });
       if (!shot) {
