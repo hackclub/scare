@@ -234,3 +234,75 @@
 .adm-address {
   white-space: pre-line;
 }
+
+/* Orders: the grant amount first, then who and where, then the two decisions. */
+.adm-orders-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+.adm-orders-total {
+  margin: 0 0 16px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-60);
+}
+.adm-orders-total strong {
+  color: var(--hot);
+  font-weight: inherit;
+}
+.adm-order-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  padding: 18px 20px 14px;
+}
+.adm-order-grant,
+.adm-order-what {
+  display: grid;
+  gap: 4px;
+}
+.adm-order-what h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.adm-order-sub {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-60);
+}
+.adm-order-info {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 24px;
+  padding: 14px 20px 18px;
+  border-top: 1px dotted var(--ink-15);
+}
+.adm-order-info h4 {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+.adm-order-info p {
+  margin: 0 0 2px;
+  overflow-wrap: anywhere;
+}
+.adm-order-note {
+  margin: 0;
+  padding: 0 20px 14px;
+  font-size: 14px;
+  color: var(--ink-80);
+}
+@media (max-width: 760px) {
+  .adm-order-info {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
